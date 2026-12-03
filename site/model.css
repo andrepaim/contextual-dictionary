@@ -1,0 +1,59 @@
+/* The model guide uses the project's paper, ink, accent and locally hosted type. */
+.model-guide { padding-block: clamp(2.5rem, 6vw, 5rem) 1rem }
+.model-intro { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; margin-bottom: clamp(3rem, 6vw, 5rem) }
+.model-name { font: .875rem/1.5 ui-monospace, monospace; color: var(--soft); margin-bottom: 1.1rem }
+.model-lead { margin-top: 1.2rem; font: 440 1.4rem/1.45 var(--serif); max-width: 34rem }
+.model-guide h2 { margin-bottom: 1rem }
+.model-copy { max-width: 46rem }
+.model-copy p + p { margin-top: 1rem }
+
+.model-demo { background: var(--panel); border-top: 3px solid var(--accent); padding: clamp(1.1rem, 2.5vw, 2rem) }
+.model-demo fieldset { margin: 0; padding: 0; border: 0; min-width: 0 }
+.model-demo legend { margin: 0 0 .55rem; padding: 0; font-weight: 600; font-size: 1rem }
+.model-demo input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+.model-demo label { display: inline-block; cursor: pointer; padding: .28rem .85rem; border: 1px solid var(--rule); border-radius: 2rem; font-size: .9375rem }
+.model-demo input:checked + label { background: var(--ink); border-color: var(--ink); color: var(--paper) }
+.model-demo input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 3px }
+.reading { display: none }
+#cave:checked ~ .cave, #pitch:checked ~ .pitch { display: block }
+.reading blockquote { margin: 1.3rem 0; font: 460 clamp(1.4rem, 2.6vw, 1.95rem)/1.2 var(--serif) }
+.model-scores > div { display: grid; grid-template-columns: 1fr 40%; gap: .5rem; padding: .35rem 0; align-items: center; border-top: 1px solid var(--rule); font-size: .9rem }
+.model-scores dd { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-variant-numeric: tabular-nums }
+.model-scores meter { flex: 1; min-width: 0; width: 2rem; height: .4rem; appearance: none; background: var(--rule); border: none; border-radius: 1rem }
+.model-scores meter::-webkit-meter-bar { height: .4rem; background: var(--rule); border: none }
+.model-scores meter::-webkit-meter-optimum-value { background: var(--accent) }
+.model-scores meter::-moz-meter-bar { background: var(--accent) }
+.model-guide figcaption { margin-top: .9rem; color: var(--soft); font-size: .875rem; line-height: 1.5 }
+
+.model-flow { margin-block: 1.6rem }
+.model-flow ol { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.8rem }
+.model-flow li { position: relative; display: flex; flex-direction: column; padding: 1rem; background: var(--panel); border-block-start: 2px solid var(--rule) }
+.model-flow li:nth-child(2) { border-color: var(--accent) }
+.model-flow li:not(:last-child)::after { content: ''; position: absolute; right: -1.15rem; top: 50%; width: .55rem; height: .55rem; border-top: 2px solid var(--accent); border-right: 2px solid var(--accent); transform: rotate(45deg) }
+.model-flow strong { font: 550 1.32rem/1.2 var(--serif) }
+.model-flow span { margin: .5rem 0 1rem; font-size: 1rem; line-height: 1.45 }
+.model-flow code { margin-top: auto; color: var(--accent); font-size: .875rem }
+
+.prompt-detail { max-width: 46rem }
+.prompt-detail pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; background: var(--panel); margin: 0 0 .8rem; line-height: 1.5 }
+.model-section { border-top: 1px solid var(--rule); margin-top: clamp(2.4rem, 5vw, 4rem); padding-top: 2rem }
+.training-rows { width: min(100%, 46rem); border-collapse: collapse; margin: 1.6rem 0; font-size: .96rem; line-height: 1.4 }
+.training-rows caption { text-align: left; font-weight: 600; padding-bottom: .55rem }
+.training-rows th, .training-rows td { padding: .6rem .75rem .6rem 0; border-bottom: 1px solid var(--rule); text-align: left }
+.training-rows thead th { color: var(--soft) }
+.training-rows tbody th { font-weight: 400 }
+.training-rows td:nth-child(2) { font-variant-numeric: tabular-nums }
+.loss-note { background: var(--panel); border-left: 3px solid var(--accent); max-width: 46rem; padding: 1.2rem 1.5rem; margin: 1.4rem 0 }
+.loss-note p + p { margin-top: .9rem }
+.loss-note strong { display: block; color: var(--soft); font-size: .875rem }
+.equation { font: 470 clamp(1.12rem, 2.5vw, 1.6rem)/1.65 var(--serif) }
+.model-sources { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: .6rem 1.5rem }
+@media (max-width: 52rem) {
+  .model-intro { grid-template-columns: 1fr }
+  .model-flow ol { grid-template-columns: 1fr; gap: 1.2rem }
+  .model-flow li:not(:last-child)::after { top: auto; right: 50%; bottom: -.8rem; transform: rotate(135deg) }
+  .model-flow span { margin-bottom: .6rem }
+}
+@media (forced-colors: active) {
+  .model-demo input:checked + label { border: 3px double Highlight }
+}

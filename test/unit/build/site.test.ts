@@ -39,7 +39,7 @@ describe('markdownToHtml', () => {
   })
 })
 
-const PAGES = ['index.html', 'try.html', 'guide.html', 'privacy.html']
+const PAGES = ['index.html', 'try.html', 'guide.html', 'privacy.html', 'model.html']
 interface Example { id: string; show: string; source: string; word: string; quote: string; passage: string; note?: string; result: { dictionary: { first: string }; context: { first: string; was?: number } } }
 const examples = (JSON.parse(fs.readFileSync(new URL('../../../site/_examples.json', import.meta.url), 'utf8')) as { extension: string; examples: Example[] })
 const escaped = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -92,7 +92,7 @@ describe('buildSite', () => {
   beforeAll(() => { out = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-site-')); buildSite({ outDir: out }) })
   afterAll(() => fs.rmSync(out, { recursive: true, force: true }))
 
-  test('writes the four pages, the style sheet, the fonts and the pictures', () => {
+  test('writes the site pages, the style sheet, the fonts and the pictures', () => {
     for (const name of [...PAGES, 'site.css', 'fonts/newsreader.woff2', 'fonts/inter.woff2', 'images/icon-128.png', 'images/icon-32.png', 'images/lookup-context.png', 'images/window.png', 'images/social.png']) expect(fs.existsSync(path.join(out, name)), name).toBe(true)
   })
 
@@ -112,6 +112,11 @@ describe('buildSite', () => {
       expect(footer(read(name)), name).toBe(footer(read('index.html')))
       expect(links(read(name)), name).toEqual(['Contextual Dictionary', 'Examples', 'How it works', 'Guide', 'Privacy', 'Install'])
     }
+  })
+
+  test('the home page links to the model guide and the guide identifies the exported checkpoint', () => {
+    expect(read('index.html')).toContain('href="model.html"')
+    expect(read('model.html')).toContain(`https://huggingface.co/${MODEL_SOURCE.repo}/tree/${MODEL_SOURCE.revision}`)
   })
 
   test('the opening picture is the lookup in both orders, each with its dark and small-screen captures', () => {
