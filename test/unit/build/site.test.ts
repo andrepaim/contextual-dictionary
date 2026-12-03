@@ -110,12 +110,13 @@ describe('buildSite', () => {
     expect(footer(read('index.html'))).toContain('Wiktionary')
     for (const name of PAGES) {
       expect(footer(read(name)), name).toBe(footer(read('index.html')))
-      expect(links(read(name)), name).toEqual(['Contextual Dictionary', 'Examples', 'How it works', 'Guide', 'Privacy', 'Install'])
+      expect(links(read(name)), name).toEqual(['Contextual Dictionary', 'Examples', 'How it works', 'Model', 'Guide', 'Privacy', 'Install'])
     }
   })
 
   test('the home page links to the model guide and the guide identifies the exported checkpoint', () => {
-    expect(read('index.html')).toContain('href="model.html"')
+    expect(siteHeader('index.html')).toContain('<a href="model.html">Model</a>')
+    expect(siteHeader('model.html')).toContain('<a href="model.html" aria-current="page">Model</a>')
     expect(read('model.html')).toContain(`https://huggingface.co/${MODEL_SOURCE.repo}/tree/${MODEL_SOURCE.revision}`)
   })
 
