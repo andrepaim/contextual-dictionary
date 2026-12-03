@@ -97,6 +97,8 @@ Load `dist/` as an unpacked extension from `chrome://extensions` (Developer mode
 
 ## Project references
 
+[How the model ranks definitions](https://andrepaim.github.io/contextual-dictionary/model.html) explains the encoder, the training loss and the browser’s ordering rule, with a worked example.
+
 - [Documentation index](docs/README.md)
 - [Building, testing and releasing](docs/development.md)
 - [The plan and the architecture version 0.1.0 was built from](docs/plan.md)

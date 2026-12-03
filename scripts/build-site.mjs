@@ -5,7 +5,7 @@
 //
 // The site is static: the files of site/ (anything put there, such as a site
 // verification file, is published as it is; names that start with "_" are
-// kept out), the home page and the practice page with the shared header and
+// kept out), the home, practice and model pages with the shared header and
 // footer and the examples of site/_examples.json put in, the guide and the
 // privacy page made from docs/user-guide.md and docs/privacy.md, and the
 // extension's icons. The pictures in site/images/ and the answers in
@@ -107,7 +107,7 @@ export function siteFooter() {
   return `<footer class="site-footer"><div class="wrap">
 <div class="credits"><a class="brand" href="./"><img src="images/icon-128.png" width="26" height="26" alt="">Contextual Dictionary</a>
 <p>Code under the MIT licence. Definitions from <a href="https://en.wiktionary.org/">Wiktionary</a> (CC BY-SA 4.0), via <a href="https://kaikki.org/">Kaikki.org</a>. The model is fine-tuned from Ettin-150m-WSD (Apache-2.0) on Wiktionary examples, run with ONNX Runtime (MIT). Set in Newsreader and Inter (SIL Open Font License).</p></div>
-<nav aria-label="Footer"><a href="guide.html">User guide</a><a href="try.html">Practice page</a><a href="privacy.html">Privacy</a><a href="${REPOSITORY}">GitHub</a><a href="${REPOSITORY}/releases">Releases</a><a href="${REPOSITORY}/issues">Support</a></nav>
+<nav aria-label="Footer"><a href="guide.html">User guide</a><a href="model.html">Model architecture</a><a href="try.html">Practice page</a><a href="privacy.html">Privacy</a><a href="${REPOSITORY}">GitHub</a><a href="${REPOSITORY}/releases">Releases</a><a href="${REPOSITORY}/issues">Support</a></nav>
 </div></footer>`
 }
 
@@ -217,7 +217,7 @@ export function copyStatic(outDir) {
   for (const icon of ICONS) fs.copyFileSync(path.join(root, 'src/icons', icon), path.join(outDir, 'images', icon))
 }
 
-/** A page of site/ (`index.html`, `try.html`) with its parts put in; `size(name)` gives the pixel size of a picture in site/images/. */
+/** A page of site/ (home, practice or model guide) with its parts put in; `size(name)` gives the pixel size of a picture in site/images/. */
 export function renderPage(file, data, size = name => pngSize(path.join(site, 'images', name))) {
   const parts = { header: () => siteHeader(file), footer: siteFooter, hero: () => heroHtml(data, size), window: () => windowHtml(size), examples: () => examplesHtml(data), passages: () => passagesHtml(data) }
   return fs.readFileSync(path.join(site, file), 'utf8').replace(/^[ \t]*<!-- ([a-z]+) -->[ \t]*$/gm, (whole, part) => parts[part] ? parts[part]() : whole)
@@ -227,7 +227,7 @@ export function renderPage(file, data, size = name => pngSize(path.join(site, 'i
 export function buildSite({ outDir = path.join(root, '_site') } = {}) {
   copyStatic(outDir)
   const data = readExamples()
-  for (const file of ['index.html', 'try.html']) fs.writeFileSync(path.join(outDir, file), renderPage(file, data))
+  for (const file of ['index.html', 'try.html', 'model.html']) fs.writeFileSync(path.join(outDir, file), renderPage(file, data))
   // Links between the documents lead to their pages; other paths in the repository become their addresses on GitHub.
   const address = address => /^(https?:|mailto:|#)/i.test(address) ? address : DOCUMENTS[address]?.[0] ?? `${REPOSITORY}/blob/main/${path.posix.normalize(`docs/${address}`)}`
   for (const [document, [file, title]] of Object.entries(DOCUMENTS)) {

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the model ranks definitions · Contextual Dictionary</title>
+<meta name="description" content="Inside the Wiktionary sense ranker. Follow a selection through its ModernBERT encoder and answer head, explore measured predictions, and see the loss used to train it.">
+<link rel="icon" href="images/icon-32.png">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="model.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<!-- header -->
+<main class="wrap model-guide" id="main">
+<header class="model-intro">
+  <div>
+    <p class="model-name">Ettin-150m-WSD-wiktionary</p>
+    <h1>How the model ranks <em>definitions</em></h1>
+    <p class="model-lead">A bat can sleep in a cave or hit a baseball. The dictionary supplies both meanings. A single pass through an English language encoder scores how well each one fits the passage.</p>
+  </div>
+  <figure class="model-demo">
+    <fieldset>
+      <legend>Change the passage</legend>
+      <input type="radio" name="passage" id="cave" checked><label for="cave">In the cave</label>
+      <input type="radio" name="passage" id="pitch"><label for="pitch">At the plate</label>
+      <div class="reading cave">
+        <blockquote>“The <mark>bat</mark> slept upside down in the cave.”</blockquote>
+        <dl class="model-scores">
+          <div><dt>A flying mammal.</dt><dd><meter min="0" max="1" value=".9858" aria-label="Flying mammal score"></meter>98.6%</dd></div>
+          <div><dt>A club used to hit a ball.</dt><dd><meter min="0" max="1" value=".0038" aria-label="Club score"></meter>0.4%</dd></div>
+          <div><dt>None of the above</dt><dd><meter min="0" max="1" value=".0105" aria-label="None score"></meter>1.0%</dd></div>
+        </dl>
+      </div>
+      <div class="reading pitch">
+        <blockquote>“She swung the <mark>bat</mark> at the pitch.”</blockquote>
+        <dl class="model-scores">
+          <div><dt>A flying mammal.</dt><dd><meter min="0" max="1" value=".0028" aria-label="Flying mammal score"></meter>0.3%</dd></div>
+          <div><dt>A club used to hit a ball.</dt><dd><meter min="0" max="1" value=".9955" aria-label="Club score"></meter>99.6%</dd></div>
+          <div><dt>None of the above</dt><dd><meter min="0" max="1" value=".0017" aria-label="None score"></meter>0.2%</dd></div>
+        </dl>
+      </div>
+    </fieldset>
+    <figcaption>Recorded with the released INT8 graph on CPU. Both passages use the same two illustrative definitions. Scores are rounded softmax probabilities.</figcaption>
+  </figure>
+</header>
+
+<section aria-labelledby="architecture">
+  <h2 id="architecture">Inside one forward pass</h2>
+  <p class="model-copy">The passage and all offered definitions share one token sequence. Attention lets the representation at the final <code>[MASK]</code> depend on the selected word, the words around it, and every answer choice.</p>
+  <figure class="model-flow">
+    <ol aria-label="Model architecture in execution order">
+      <li><strong>Token embeddings</strong><span>The tokenizer adds boundary tokens. Each token ID selects a 768-value vector.</span><code>L token IDs → L × 768</code></li>
+      <li><strong>ModernBERT encoder</strong><span>22 layers with 12 attention heads each. Every third layer uses full attention, starting with the first. The others use a local window.</span><code>L × 768 → L × 768</code></li>
+      <li><strong>Read the mask</strong><span>Gather the final hidden state at the single mask position. It summarises the multiple-choice question.</span><code>L × 768 → 768</code></li>
+      <li><strong>Answer head</strong><span>A masked-language-model head and a linear decoder turn that vector into one raw score per answer slot.</span><code>768 → 128 logits</code></li>
+    </ol>
+    <figcaption>Shapes are for one lookup. <var>L</var> is the token count including the special tokens. The released inference contract accepts up to 2,048 tokens.</figcaption>
+  </figure>
+  <details class="prompt-detail">
+    <summary>Read the exact prompt for the cave example</summary>
+    <pre><code>The *bat* slept upside down in the cave.
+A. A flying mammal.
+B. A club used to hit a ball.
+а. none of the above
+[unused0] [MASK]</code></pre>
+    <p>The asterisks mark the selected span. A and B occupy slots 0 and 1. The Cyrillic letter <code>а</code> always occupies slot 127. The tokenizer adds <code>[CLS]</code> and <code>[SEP]</code> around this text.</p>
+  </details>
+</section>
+
+<section class="model-section" aria-labelledby="ranking">
+  <h2 id="ranking">From scores to the card</h2>
+  <div class="model-copy">
+    <p>The browser takes a softmax over the offered slots and slot 127. In the cave example, only three of the 128 logits enter the denominator. These probabilities describe a choice among the supplied meanings. The release uses temperature 1 and has no fitted confidence calibration.</p>
+    <p>By default the extension offers up to 24 meanings within 1,600 characters. It draws from entries in rounds and presents the selected definitions in dictionary order. The card sorts scored meanings within each entry and leaves unoffered meanings after them. A win or tie for “none of the above”, or expiry of the 750 ms scoring budget, keeps dictionary order.</p>
+    <p>Version 0.4.0 keeps entries in dictionary order. The later rule on the project’s main branch can also move an entry to the top when its best meaning beats the first entry’s best by at least 0.25 in probability. That margin is applied by the extension after inference. <a href="https://github.com/andrepaim/contextual-dictionary/blob/6cdc449/packages/core/src/prompt.ts">Prompt and ordering code</a></p>
+  </div>
+</section>
+
+<section class="model-section" aria-labelledby="training">
+  <h2 id="training">How Wiktionary teaches the model</h2>
+  <div class="model-copy">
+    <p>The starting weights came from Sign’s <strong>Ettin-150m-WSD</strong>, a WordNet sense selector built on Johns Hopkins’ Ettin encoder. An English Wiktionary usage example already carries a label because an editor attached it to a particular definition. The extension’s dataset builder looks up that word and constructs the same question a reader’s selection would produce. <a href="https://huggingface.co/sign/Ettin-150m-WSD">Upstream model card</a></p>
+    <p>A larger <strong>Ettin-1B-WSD</strong> teacher scored each prompt in advance. The smaller model, called the student, learned from both the editor’s choice and the teacher’s distribution over the choices. Only the student runs in the extension.</p>
+  </div>
+  <table class="training-rows">
+    <caption>Training round 1 · 185,889 prompts</caption>
+    <thead><tr><th scope="col">Source</th><th scope="col">Prompts</th><th scope="col">Training signal</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Wiktionary, labelled meaning offered</th><td>129,093</td><td>Editor + teacher</td></tr>
+      <tr><th scope="row">Wiktionary, labelled meaning outside the cap</th><td>1,658</td><td>Teacher only</td></tr>
+      <tr><th scope="row">English Wikipedia passages</th><td>55,138</td><td>Teacher only</td></tr>
+    </tbody>
+  </table>
+  <p class="model-copy">Training included browser-sized prompts and longer versions with up to 127 definitions. When the cap excluded the editor’s meaning, the builder left the label unknown because another offered definition might also fit.</p>
+</section>
+
+<section class="model-section" aria-labelledby="loss">
+  <h2 id="loss">The training loss</h2>
+  <div class="loss-note">
+    <p><strong>With an editor label</strong><span class="equation"><var>L</var> = 0.3 CE(<var>ỹ</var>, <var>p</var><sub>1</sub>) + 0.7 <var>T</var><sup>2</sup> KL(<var>q</var><sub>T</sub> ‖ <var>p</var><sub>T</sub>)</span></p>
+    <p><strong>Teacher only</strong><span class="equation"><var>L</var> = <var>T</var><sup>2</sup> KL(<var>q</var><sub>T</sub> ‖ <var>p</var><sub>T</sub>)</span></p>
+  </div>
+  <div class="model-copy">
+    <p><strong>Cross-entropy (CE)</strong> rewards the student for choosing the editor’s meaning. The target <var>ỹ</var> mixes 90% of the editor’s one-hot label with 10% uniform probability over the valid choices, including “none”. <var>p</var><sub>1</sub> is the student’s ordinary softmax.</p>
+    <p><strong>Distillation (KL)</strong> rewards agreement with the teacher’s relative scores, including its second and third choices. Both distributions use temperature <var>T</var> = 2, dividing the raw logits by two before softmax. <var>q</var><sub>T</sub> is the teacher and <var>p</var><sub>T</sub> is the student. The <var>T</var><sup>2</sup> factor rescales the softened loss. The trainer averages the applicable loss over prompts in the batch. <a href="https://github.com/andrepaim/sense-model/blob/59867ce/src/wsd/train.py#L127">Loss implementation</a></p>
+    <p>The run used AdamW, peak learning rate 5 × 10<sup>−5</sup>, a cosine schedule, and an effective batch of 64. Development accuracy was checked every 300 steps. Training stopped at step 4,200 and the released weights come from step 3,000. <a href="https://github.com/andrepaim/sense-model/blob/59867ce/configs/wiktionary_round1_labels_teacher.json">Training configuration</a></p>
+  </div>
+</section>
+
+<section class="model-section" aria-labelledby="release">
+  <h2 id="release">From checkpoint to browser</h2>
+  <div class="model-copy">
+    <p><strong>contextual-dictionary</strong> builds the examples and measures the card. <strong>sense-model</strong> trains the student, exports it to ONNX, and publishes the weights. The browser graph uses INT8 weights for most matrix multiplications, keeps five sensitive operations in floating point, and stores the token embedding in float16. The extension downloads the pinned graph from its GitHub release and runs it locally with ONNX Runtime Web and WebAssembly. <a href="https://github.com/andrepaim/contextual-dictionary/releases/tag/assets-v2">Extension assets</a></p>
+    <p>On 2,300 English Wiktionary examples, the INT8 model put the editor’s meaning first <em>within its entry</em> 64.2% of the time at the 750 ms budget. Dictionary order did so 28.2% of the time. Long entries are harder because the intended meaning can fall outside the prompt. The project chose the labels-plus-teacher run after inspecting test results, so these figures describe this benchmark. <a href="https://github.com/andrepaim/contextual-dictionary/blob/7947129/docs/validation.md#training-round-1-assets-v2">Browser evaluation and limitations</a></p>
+  </div>
+  <nav class="model-sources" aria-label="Model resources">
+    <a href="https://huggingface.co/andrepaim/Ettin-150m-WSD-wiktionary/tree/0edcbab04bb30eadeeef6babb26e8055b173b8d7">Released weights and ONNX graphs</a>
+    <a href="https://huggingface.co/datasets/andrepaim/wiktionary-wsd/tree/84b6444e83219aaa76c29a517a64a640c1df9a46">Training and evaluation data</a>
+    <a href="https://github.com/andrepaim/sense-model/blob/59867ce/docs/wiktionary-round1.md">Training report and rerun commands</a>
+  </nav>
+</section>
+</main>
+<!-- footer -->
+</body>
+</html>
