@@ -8,7 +8,7 @@
     <a href="https://chromewebstore.google.com/detail/contextual-dictionary/jdjkhefpmejijkjdknchpnghijibnali"><img src="https://img.shields.io/chrome-web-store/v/jdjkhefpmejijkjdknchpnghijibnali" alt="Version in the Chrome Web Store"></a>
     <img src="https://img.shields.io/badge/Chrome-124%2B-4285F4" alt="Chrome 124 or later">
   </p>
-  <p><a href="https://chromewebstore.google.com/detail/contextual-dictionary/jdjkhefpmejijkjdknchpnghijibnali"><strong>Add to Chrome</strong></a> · <a href="https://andrepaim.github.io/contextual-dictionary/">Site</a> · <a href="docs/user-guide.md">User guide</a> · <a href="docs/privacy.md">Privacy</a></p>
+  <p><a href="https://chromewebstore.google.com/detail/contextual-dictionary/jdjkhefpmejijkjdknchpnghijibnali"><strong>Add to Chrome</strong></a> · <a href="https://andrepaim.github.io/contextual-dictionary/">Site</a> · <a href="https://andrepaim.github.io/contextual-dictionary/model.html">Model architecture</a> · <a href="docs/user-guide.md">User guide</a> · <a href="docs/privacy.md">Privacy</a></p>
 </div>
 
 Contextual Dictionary is a Chrome extension. Double-click a word and a card shows its meanings from a copy of the English Wiktionary kept on your computer, with the meaning that fits the sentence first, chosen by a small word-sense model that also runs on your computer.
